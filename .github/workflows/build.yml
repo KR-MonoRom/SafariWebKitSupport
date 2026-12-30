@@ -1,0 +1,44 @@
+name: Build SafariWebKitSupport
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos and SDKs
+        run: |
+          git clone --recursive https://github.com $HOME/theos
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com | tar -xz -C $HOME/theos/sdks --strip-components=1
+
+      - name: Build Rootful DEB (iOS 14.0 - 16.x)
+        env:
+          THEOS: ${{ runner.home }}/theos
+        run: |
+          make clean
+          make package FINALPACKAGE=1
+          mkdir -p dist/rootful
+          cp packages/*.deb dist/rootful/
+
+      - name: Build Rootless DEB (iOS 15.0 - 17.0)
+        env:
+          THEOS: ${{ runner.home }}/theos
+        run: |
+          make clean
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          mkdir -p dist/rootless
+          cp packages/*.deb dist/rootless/
+
+      - name: Upload DEB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SafariWebKitSupport-debs
+          path: dist/
