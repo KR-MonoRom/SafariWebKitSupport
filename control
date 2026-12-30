@@ -1,0 +1,9 @@
+Package: com.monorom.safariwebkitsupport
+Name: SafariWebKitSupport
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Safari and WebKit browser enhancements for iOS 14.0 - 17.0.
+Maintainer: Developer
+Author: Developer
+Section: MonoRom
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 14.0)
